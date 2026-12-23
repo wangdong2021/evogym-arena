@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>清华大学 · 具身智能 · EvoGym Sumo PvP 天梯竞技场（试点）</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./static/site_nav.css">
+  <link rel="stylesheet" href="./static/arena.css">
+  <link rel="stylesheet" href="./static/arena_static.css">
+</head>
+<body>
+<nav class="site-topnav" aria-label="课程竞赛站点导航">
+  <div class="site-topnav-inner">
+    <a class="site-brand" href="./index.html">
+      <span class="site-brand-dot" aria-hidden="true"></span>
+      <span class="site-brand-text">清华大学 · 具身智能 · EvoGym Co-Design Arena</span>
+    </a>
+    <div class="site-tabs" role="navigation" aria-label="赛制切换">
+      <a class="site-tab active" href="./index.html" aria-current="page">新赛制 · Sumo PvP 天梯（试点）</a>
+      <a class="site-tab" href="./spring2026.html">2026 春 · Walker-v0 榜单（上学年）</a>
+    </div>
+  </div>
+</nav>
+<div class="wrap">
+  <header class="hero">
+    <div class="preview-banner">
+      <span class="pdot" aria-hidden="true"></span>
+      <span>GitHub Pages 静态试点预览 · 实测 4 策略双局真物理回放</span>
+    </div>
+    <div class="kicker">清华大学 · 具身智能 · SumoArena-v1</div>
+    <h1>EVOGYM <span class="grad">SUMO PVP</span> 天梯竞技场</h1>
+    <p class="sub">软体机器人形态与策略协同设计 · 主客场换边双局 · 零和置换不变批次 Elo（R₀=1500, K=32）</p>
+    <div class="hero-actions">
+      <span class="phase-pill phase-open" id="phase-pill">PILOT SNAPSHOT · OPEN</span>
+      <span id="vis-pills" style="display:inline-flex;gap:8px;flex-wrap:wrap"></span>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="竞技场视图切换">
+    <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab-standings">天梯榜</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-feed">实时战报流 (29)</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-matrix">H2H 胜负矩阵</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-rules">赛题与 Elo 机制说明</button>
+  </div>
+
+  <section class="tab-pane active" id="tab-standings" role="tabpanel">
+    <div class="podium" id="podium"></div>
+    <div class="sechead">
+      <span>Official Leaderboard · 正式天梯</span>
+      <span>1500 居中 Elo 条 · 点击任意选手查看体素形态与 60fps 回放</span>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="sechead">
+      <span>Calibrating · 定级区</span>
+      <span>未满交叉定级数时不展示 1500 占位分</span>
+    </div>
+    <div class="board" id="calibrating"></div>
+  </section>
+
+  <section class="tab-pane" id="tab-feed" role="tabpanel">
+    <div class="sechead">
+      <span>Arena Feed · 29 组真实物理双局战报</span>
+      <span>点击任意对局弹出 60fps Canvas 换边回放</span>
+    </div>
+    <div class="feed-filters" id="feed-filters"></div>
+    <div class="feed-list" id="feed-list"></div>
+  </section>
+
+  <section class="tab-pane" id="tab-matrix" role="tabpanel">
+    <div class="sechead">
+      <span>Head-to-Head Matrix · 两两双局胜负矩阵</span>
+      <span>单元格为行对列主客双局得分（0–4）· 点击格子弹出回放</span>
+    </div>
+    <div class="matrix-wrap" id="matrix-wrap"></div>
+    <div class="matrix-legend">
+      <span><i class="ml-4"></i>4-0 双胜 (+16 Elo)</span>
+      <span><i class="ml-3"></i>3-1 胜平 (+8 Elo)</span>
+      <span><i class="ml-2"></i>2-2 平局 (0 Elo)</span>
+      <span><i class="ml-1"></i>1-3 负平 (-8 Elo)</span>
+      <span><i class="ml-0"></i>0-4 双负 (-16 Elo)</span>
+    </div>
+  </section>
+
+  <section class="tab-pane" id="tab-rules" role="tabpanel">
+    <div class="sechead">
+      <span>Course Design Overview · 新赛制技术说明（面向授课教师预览）</span>
+      <span>SumoArena-v1 · ego14u-v1 · elo-batch-v1 · Zero-RCE</span>
+    </div>
+
+    <div class="rules-intro">
+      本试点将原有单机竞速作业 <code>Walker-v0</code> 升级为双机同台对抗赛 <strong>SumoArena-v1</strong>，围绕「<strong>形态决定能力上限，控制决定能力下限</strong>」核心教学理念，引入动态缩台、接触冲量博弈与自博弈 Co-Design。本页展示的是由 4 组试点策略在真实 EvoGym 物理引擎下完成全交叉对抗与 3 档 Gauntlet 基线测试后导出的脱敏静态快照，全部 29 场双局回放均支持浏览器内 60fps 交互重放。
+    </div>
+
+    <div class="rules-grid">
+      <article class="rules-card">
+        <div class="rules-card-head">
+          <h3>1. SumoArena-v1 缩台规则与镜像对称</h3>
+          <span class="rules-tag">28 → 6 缩台</span>
+        </div>
+        <ul class="rules-list">
+          <li><b>动态对称缩台</b>：初始高台宽 <code>28</code> 格（<code>[10, 38]</code>，高台顶 <code>y=6.0</code>，地面顶 <code>y=2.0</code>），单局上限 <code>400</code> 步；在第 <code>60 → 340</code> 步期间（<code>15%–85%</code>）两侧外围台段线性对称下沉各 11 格，终局决战台锁定中心 <code>6</code> 格 <code>[21, 27]</code>，倒逼智能体主动抢占中心而非消极蹲边。</li>
+          <li><b>四级逐帧裁判</b>：① 动作形状/NaN 违规当场 <code>forfeit</code> 判负；② 底层 C++ 求解器发散 <code>unstable</code> 自动在全新隔离子进程重赛 1 次，绝不冤判高速进攻方；③ 任意质点 <code>min(y) ≤ 2.5</code> 判触地出局（<code>touchdown</code> / <code>double_touch</code>）；④ <code>t=400</code> 超时按末 20 步距中心 <code>x=24</code> 均值差 <code>&gt; 1.0</code> 判 <code>center_dominance</code>。</li>
+          <li><b>严格左右镜像同构（<code>ego14u-v1</code>）</b>：出生间距 <code>2</code> 格，右席自动水平镜像 <code>np.fliplr(body)</code> 并将观测/动作槽位严格双射反查；观测 <code>obs_dim = 14 + 2U ≤ 78</code> 始终以正前方为 <code>+x</code>，同学仅需训练单套策略即可通吃左右席。</li>
+        </ul>
+      </article>
+
+      <article class="rules-card">
+        <div class="rules-card-head">
+          <h3>2. 软体形态 Co-Design 硬门禁</h3>
+          <span class="rules-tag amber">validate_sumo_body</span>
+        </div>
+        <ul class="rules-list">
+          <li><b>网格与材质空间</b>：最大 <code>5×5</code> 二维整型体素矩阵，允许 <code>0</code> 空位、<code>1</code> 刚性骨架、<code>2</code> 柔性缓冲、<code>3</code> 水平驱动、<code>4</code> 垂直驱动；<b>严禁固定锚点 <code>FIXED=5</code></b>，动作幅值硬裁剪至 <code>[0.6, 1.6]</code>。</li>
+          <li><b>拓扑与质量预算</b>：全部非空体素必须 <b>4-连通</b>；总非空体素 <code>4 ≤ N_vox ≤ 15</code>，鼓励精巧轻量化铲举/推土/弹跳拓扑而非填满 25 格堆质量。</li>
+          <li><b>驱动占比与紧包围盒</b>：驱动器总数 <code>4 ≤ N_act ≤ 12</code> 且占比 <code>N_act / N_vox ≥ 1/3</code>（封堵无动力纯刚体铁砣）；四条外边界均至少含 1 个非空体素（严禁外圈留全 0 偷出生间距）。</li>
+          <li><b>独立 3 档 Gauntlet 基线轨</b>：每次激活自动挑战 <code>EasyStatic</code> / <code>MedPusher</code> / <code>HardJumper</code>，给出 <code>0–3.0</code> 绝对标尺与排错回放，绝不混入学生零和 Elo。</li>
+        </ul>
+      </article>
+
+      <article class="rules-card">
+        <div class="rules-card-head">
+          <h3>3. elo-batch-v1 并发覆盖与防洗分机制</h3>
+          <span class="rules-tag blue">零和 · 置换不变</span>
+        </div>
+        <div class="formula-box">
+          R<sub>u</sub> = 1500 + Σ<sub>v ∈ N<sub>H</sub>(u)</sub> 8 · (q<sub>uv</sub> − 2)
+          <small>双局 q<sub>uv</sub> ∈ &#123;0..4&#125; · R<sub>0</sub>=1500, K=32 · 恒守恒 Σ R<sub>u</sub> ≡ 1500·|H|</small>
+        </div>
+        <ul class="rules-list">
+          <li><b>主客换边双局制</b>：每对活跃版本在固定赛季种子 <code>20261223</code> 下必打 Leg 1（A左/B右）与 Leg 2（B左/A右），彻底消除物理接触微小的左右数值不对称。</li>
+          <li><b>单版本覆盖状态机</b>：每位同学在榜上最多 1 个 Live 版本；新上传先在锁外沙箱校验与 32 步物理冒烟，<b>失败则旧版毫发无损</b>；重复包按规范 SHA-256 去重；激活新版后旧局自动取消或标为 <code>stale</code> 隔离。</li>
+          <li><b>根除洗分与顺序偏差</b>：所有在榜边同步相对基线 1500 结算，排名与提交/完赛顺序 100% 无关；旧版一旦被覆盖立即退出评分图，杜绝刷小号、反复重传洗分及历史幽灵分残留。</li>
+        </ul>
+      </article>
+
+      <article class="rules-card">
+        <div class="rules-card-head">
+          <h3>4. 零 RCE 纯数值包与正式部署架构</h3>
+          <span class="rules-tag green">Zero-RCE · 纯 NumPy</span>
+        </div>
+        <ul class="rules-list">
+          <li><b>纯数值提交包（<code>≤ 256 KiB</code>）</b>：学生本地可用 PyTorch 任意训练，提交 <code>submission.zip</code> 仅允许 3 个白名单文件：<code>manifest.json</code> + <code>body.npy</code>（<code>allow_pickle=False</code>）+ <code>actor.f32</code>（裸小端 float32 权重，1–3 隐藏层 16–128 单元，总参数 <code>≤ 65,536</code>）。</li>
+          <li><b>零代码执行与子进程沙箱</b>：评测端<b>不执行任何学生 <code>.py</code> 或 Pickle</b>，纯 NumPy 前向推理（导出即校验 Torch↔NumPy 误差 <code>≤ 1e-5</code>）运行在 <code>RLIMIT_AS=1.5GiB / RLIMIT_CPU=20s</code> 隔离子进程内。</li>
+          <li><b>正式开课部署方式</b>：单机 <code>FastAPI + SQLite WAL + 多 Worker 物理调度器</code>（纯 CPU 即可支撑全班 40–60 人并发提交），包含学生登录鉴权、<code>/me</code> 拖拽覆盖与 Gauntlet 诊断、<code>/ta/panel</code> 形态公开/实时观战开关及封榜全补赛定格快照。</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="compare-card">
+      <h3>赛制演进对照：2026 春 Walker-v0 vs 新赛制 Sumo PvP</h3>
+      <table class="cmp-tbl">
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>2026 春 · Walker-v0（上学年归档）</th>
+            <th>新赛制 · SumoArena-v1（本试点）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>任务形态</td>
+            <td>单机 50m 平地竞速（500 步净位移）</td>
+            <td class="hl">双机同台动态缩台相扑（28→6 格、400 步对抗）</td>
+          </tr>
+          <tr>
+            <td>排名机制</td>
+            <td>单次确定性 rollout 绝对距离排序</td>
+            <td class="hl">主客换边双局全交叉 + 零和置换不变 elo-batch-v1</td>
+          </tr>
+          <tr>
+            <td>提交安全</td>
+            <td>助教离线批改运行学生脚本与 PyTorch 权重</td>
+            <td class="hl">在线零 RCE 纯数值包（≤256 KiB）+ 纯 NumPy 隔离子进程</td>
+          </tr>
+          <tr>
+            <td>回放展示</td>
+            <td>离线预渲染 MP4 视频（单机视角）</td>
+            <td class="hl">轻量物理轨迹 JSON + 浏览器 60fps Canvas 实时双局换边交互</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="legend">
+    <span><i class="v3"></i>水平驱动器 (3)</span>
+    <span><i class="v4"></i>垂直驱动器 (4)</span>
+    <span><i class="v2"></i>软体 (2)</span>
+    <span><i class="v1"></i>刚性 (1)</span>
+    <span><i class="v0"></i>空 (0)</span>
+  </div>
+
+  <footer>清华大学《具身智能》 · EvoGym Soft-Robot Co-Design · SumoArena-v1 · elo-batch-v1 · Static GitHub Pages Preview</footer>
+</div>
+
+<div class="modal" id="modal">
+  <div class="card">
+    <button class="x" id="mx" type="button" aria-label="Close">×</button>
+    <h3 id="mname"></h3>
+    <div class="csub" id="msub"></div>
+    <div id="mvox" style="display:flex;justify-content:center;padding:14px;background:#08101c;border:1px solid var(--line);border-radius:12px"></div>
+    <div class="cstats" id="mstats"></div>
+    <div class="player-matches" id="mmatches"></div>
+  </div>
+</div>
+
+<div class="modal" id="replay-modal">
+  <div class="card card-wide">
+    <button class="x" id="replay-x" type="button" aria-label="Close">×</button>
+    <h3 id="replay-title">对局回放</h3>
+    <div class="csub" id="replay-sub">SumoArena-v1 · 60fps Canvas Replay</div>
+    <div id="replay-host"></div>
+  </div>
+</div>
+
+<script src="./static/replay_canvas.js"></script>
+<script src="./static/arena_static.js"></script>
+</body>
+</html>

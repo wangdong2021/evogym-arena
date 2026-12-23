@@ -1,0 +1,150 @@
+{
+  "state": "open",
+  "phase": "open",
+  "rev": 35,
+  "rules_id": "sumo-arena-v1",
+  "reveal_bodies": true,
+  "live_spectate": true,
+  "stats": {
+    "players": 4,
+    "ranked": 4,
+    "calibrating": 0,
+    "total_series": 6,
+    "total_replays": 29,
+    "top_elo": 1548.0
+  },
+  "official": [
+    {
+      "rank": 1,
+      "alias": "Alice",
+      "elo": 1548.0,
+      "peers": 3,
+      "target": 3,
+      "wins": 3,
+      "draws": 0,
+      "losses": 0,
+      "gauntlet_score": 3.0,
+      "body": [
+        [
+          3,
+          3,
+          2,
+          3,
+          3
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "rank": 2,
+      "alias": "Bob",
+      "elo": 1516.0,
+      "peers": 3,
+      "target": 3,
+      "wins": 2,
+      "draws": 0,
+      "losses": 1,
+      "gauntlet_score": 3.0,
+      "body": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "rank": 3,
+      "alias": "Dave",
+      "elo": 1484.0,
+      "peers": 3,
+      "target": 3,
+      "wins": 1,
+      "draws": 0,
+      "losses": 2,
+      "gauntlet_score": 1.5,
+      "body": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          3,
+          4,
+          3
+        ],
+        [
+          4,
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "rank": 4,
+      "alias": "Carol",
+      "elo": 1452.0,
+      "peers": 3,
+      "target": 3,
+      "wins": 0,
+      "draws": 0,
+      "losses": 3,
+      "gauntlet_score": 2.0,
+      "body": [
+        [
+          3,
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          1,
+          0
+        ],
+        [
+          3,
+          4,
+          3,
+          1
+        ]
+      ]
+    }
+  ],
+  "calibrating": []
+}
