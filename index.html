@@ -1,24 +1,36 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="i18n-page" content="pvp">
   <title>清华大学 · 具身智能 · EvoGym Sumo PvP 天梯竞技场（试点）</title>
   <link rel="icon" href="data:,">
+  <script src="./static/site_i18n.js"></script>
   <link rel="stylesheet" href="./static/site_nav.css">
   <link rel="stylesheet" href="./static/arena.css">
   <link rel="stylesheet" href="./static/arena_static.css">
 </head>
 <body>
-<nav class="site-topnav" aria-label="课程竞赛站点导航">
+<nav class="site-topnav" aria-label="课程竞赛站点导航" data-aria-zh="课程竞赛站点导航" data-aria-en="Course Competition Navigation">
   <div class="site-topnav-inner">
-    <a class="site-brand" href="./index.html">
+    <a class="site-brand" href="./index.html" data-base-href="./index.html">
       <span class="site-brand-dot" aria-hidden="true"></span>
-      <span class="site-brand-text">清华大学 · 具身智能 · EvoGym Co-Design Arena</span>
+      <span class="site-brand-text">
+        <span data-lang-only="zh">清华大学 · 具身智能 · EvoGym Co-Design Arena</span>
+        <span data-lang-only="en">Tsinghua · Embodied Intelligence · EvoGym Co-Design Arena</span>
+      </span>
     </a>
-    <div class="site-tabs" role="navigation" aria-label="赛制切换">
-      <a class="site-tab active" href="./index.html" aria-current="page">新赛制 · Sumo PvP 天梯（试点）</a>
-      <a class="site-tab" href="./spring2026.html">2026 春 · Walker-v0 榜单（上学年）</a>
+    <div class="site-nav-right">
+      <div class="site-tabs" role="navigation" aria-label="赛制切换" data-aria-zh="赛制切换" data-aria-en="Competition Format Switcher">
+        <a class="site-tab active" href="./index.html" data-base-href="./index.html" aria-current="page"><span data-lang-only="zh">新赛制 · Sumo PvP 天梯（试点）</span><span data-lang-only="en">New Format · Sumo PvP Ladder (Pilot)</span></a>
+        <a class="site-tab" href="./spring2026.html" data-base-href="./spring2026.html"><span data-lang-only="zh">2026 春 · Walker-v0 榜单（上学年）</span><span data-lang-only="en">Spring 2026 · Walker-v0 Archive</span></a>
+      </div>
+      <button class="lang-switch" id="site-lang-toggle" type="button" aria-label="切换为英文">
+        <span class="lang-opt active" data-lang-opt="zh">中文</span>
+        <span class="lang-sep" aria-hidden="true">/</span>
+        <span class="lang-opt" data-lang-opt="en">EN</span>
+      </button>
     </div>
   </div>
 </nav>
@@ -26,11 +38,21 @@
   <header class="hero">
     <div class="preview-banner">
       <span class="pdot" aria-hidden="true"></span>
-      <span>GitHub Pages 静态试点预览 · 实测 4 策略双局真物理回放</span>
+      <span data-lang-only="zh">GitHub Pages 静态试点预览 · 实测 4 策略双局真物理回放</span>
+      <span data-lang-only="en">GitHub Pages Static Pilot Preview · 4-Bot Paired Real-Physics Replays</span>
     </div>
-    <div class="kicker">清华大学 · 具身智能 · SumoArena-v1</div>
-    <h1>EVOGYM <span class="grad">SUMO PVP</span> 天梯竞技场</h1>
-    <p class="sub">软体机器人形态与策略协同设计 · 主客场换边双局 · 零和置换不变批次 Elo（R₀=1500, K=32）</p>
+    <div class="kicker">
+      <span data-lang-only="zh">清华大学 · 具身智能 · SumoArena-v1</span>
+      <span data-lang-only="en">Tsinghua · Embodied Intelligence · SumoArena-v1</span>
+    </div>
+    <h1>
+      <span data-lang-only="zh">EVOGYM <span class="grad">SUMO PVP</span> 天梯竞技场</span>
+      <span data-lang-only="en">EVOGYM <span class="grad">SUMO PVP</span> ARENA</span>
+    </h1>
+    <p class="sub">
+      <span data-lang-only="zh">软体机器人形态与策略协同设计 · 主客场换边双局 · 零和置换不变批次 Elo（R₀=1500, K=32）</span>
+      <span data-lang-only="en">Soft-Robot Morphology &amp; Policy Co-Design · Paired Home-and-Away Series · Zero-Sum Order-Invariant Batch Elo (R₀=1500, K=32)</span>
+    </p>
     <div class="hero-actions">
       <span class="phase-pill phase-open" id="phase-pill">PILOT SNAPSHOT · OPEN</span>
       <span id="vis-pills" style="display:inline-flex;gap:8px;flex-wrap:wrap"></span>
@@ -38,31 +60,61 @@
     <div class="stats" id="stats"></div>
   </header>
 
-  <div class="tabs" role="tablist" aria-label="竞技场视图切换">
-    <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab-standings">天梯榜</button>
-    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-feed">实时战报流 (29)</button>
-    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-matrix">H2H 胜负矩阵</button>
-    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-rules">赛题与 Elo 机制说明</button>
+  <div class="tabs" role="tablist" aria-label="竞技场视图切换" data-aria-zh="竞技场视图切换" data-aria-en="Arena View Switcher">
+    <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab-standings">
+      <span data-lang-only="zh">天梯榜</span>
+      <span data-lang-only="en">Leaderboard</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-feed">
+      <span data-lang-only="zh">实时战报流 (<span class="feed-count">29</span>)</span>
+      <span data-lang-only="en">Match Feed (<span class="feed-count">29</span>)</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-matrix">
+      <span data-lang-only="zh">H2H 胜负矩阵</span>
+      <span data-lang-only="en">H2H Matrix</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-rules">
+      <span data-lang-only="zh">赛题与 Elo 机制说明</span>
+      <span data-lang-only="en">Rules &amp; Elo</span>
+    </button>
   </div>
 
   <section class="tab-pane active" id="tab-standings" role="tabpanel">
     <div class="podium" id="podium"></div>
     <div class="sechead">
-      <span>Official Leaderboard · 正式天梯</span>
-      <span>1500 居中 Elo 条 · 点击任意选手查看体素形态与 60fps 回放</span>
+      <span>
+        <span data-lang-only="zh">Official Leaderboard · 正式天梯</span>
+        <span data-lang-only="en">Official Leaderboard</span>
+      </span>
+      <span>
+        <span data-lang-only="zh">1500 居中 Elo 条 · 点击任意选手查看体素形态与 60fps 回放</span>
+        <span data-lang-only="en">1500-centered Elo bar · Click any entry for morphology &amp; 60fps replays</span>
+      </span>
     </div>
     <div class="board" id="board"></div>
     <div class="sechead">
-      <span>Calibrating · 定级区</span>
-      <span>未满交叉定级数时不展示 1500 占位分</span>
+      <span>
+        <span data-lang-only="zh">Calibrating · 定级区</span>
+        <span data-lang-only="en">Calibrating</span>
+      </span>
+      <span>
+        <span data-lang-only="zh">未满交叉定级数时不展示 1500 占位分</span>
+        <span data-lang-only="en">Placeholder 1500 rating hidden until peer calibration completes</span>
+      </span>
     </div>
     <div class="board" id="calibrating"></div>
   </section>
 
   <section class="tab-pane" id="tab-feed" role="tabpanel">
     <div class="sechead">
-      <span>Arena Feed · 29 组真实物理双局战报</span>
-      <span>点击任意对局弹出 60fps Canvas 换边回放</span>
+      <span>
+        <span data-lang-only="zh">Arena Feed · 29 组已采集双局战报（18 当前版本 + 11 历史归档）</span>
+        <span data-lang-only="en">Arena Feed · 29 Collected Series (18 Current + 11 Archived)</span>
+      </span>
+      <span>
+        <span data-lang-only="zh">「历史归档」为覆盖前旧版对局，不计入当前榜 Elo 与胜负</span>
+        <span data-lang-only="en">ARCHIVED marks superseded pre-override matches excluded from current standings</span>
+      </span>
     </div>
     <div class="feed-filters" id="feed-filters"></div>
     <div class="feed-list" id="feed-list"></div>
@@ -70,87 +122,145 @@
 
   <section class="tab-pane" id="tab-matrix" role="tabpanel">
     <div class="sechead">
-      <span>Head-to-Head Matrix · 两两双局胜负矩阵</span>
-      <span>单元格为行对列主客双局得分（0–4）· 点击格子弹出回放</span>
+      <span>
+        <span data-lang-only="zh">Head-to-Head Matrix · 两两双局胜负矩阵</span>
+        <span data-lang-only="en">Head-to-Head Matrix · Paired Series Results</span>
+      </span>
+      <span>
+        <span data-lang-only="zh">单元格为行对列主客双局得分（0–4）· 点击格子弹出回放</span>
+        <span data-lang-only="en">Cell shows row vs. col paired-series score (0–4) · Click cell for replay</span>
+      </span>
     </div>
     <div class="matrix-wrap" id="matrix-wrap"></div>
     <div class="matrix-legend">
-      <span><i class="ml-4"></i>4-0 双胜 (+16 Elo)</span>
-      <span><i class="ml-3"></i>3-1 胜平 (+8 Elo)</span>
-      <span><i class="ml-2"></i>2-2 平局 (0 Elo)</span>
-      <span><i class="ml-1"></i>1-3 负平 (-8 Elo)</span>
-      <span><i class="ml-0"></i>0-4 双负 (-16 Elo)</span>
+      <span><i class="ml-4"></i><span data-lang-only="zh">4-0 双胜 (+16 Elo)</span><span data-lang-only="en">4-0 Sweep (+16 Elo)</span></span>
+      <span><i class="ml-3"></i><span data-lang-only="zh">3-1 胜平 (+8 Elo)</span><span data-lang-only="en">3-1 Win+Draw (+8 Elo)</span></span>
+      <span><i class="ml-2"></i><span data-lang-only="zh">2-2 平局 (0 Elo)</span><span data-lang-only="en">2-2 Split / Draw (0 Elo)</span></span>
+      <span><i class="ml-1"></i><span data-lang-only="zh">1-3 负平 (-8 Elo)</span><span data-lang-only="en">1-3 Loss+Draw (-8 Elo)</span></span>
+      <span><i class="ml-0"></i><span data-lang-only="zh">0-4 双负 (-16 Elo)</span><span data-lang-only="en">0-4 Swept (-16 Elo)</span></span>
     </div>
   </section>
 
   <section class="tab-pane" id="tab-rules" role="tabpanel">
     <div class="sechead">
-      <span>Course Design Overview · 新赛制技术说明（面向授课教师预览）</span>
-      <span>SumoArena-v1 · ego14u-v1 · elo-batch-v1 · Zero-RCE</span>
+      <span>
+        <span data-lang-only="zh">Course Design Overview · 新赛制技术说明（面向授课教师预览）</span>
+        <span data-lang-only="en">Course Design Overview · New Format Specification (Instructor Preview)</span>
+      </span>
+      <span>SumoArena-v1 · ego14u-v1 · elo-batch-v1</span>
     </div>
 
-    <div class="rules-intro">
-      本试点将原有单机竞速作业 <code>Walker-v0</code> 升级为双机同台对抗赛 <strong>SumoArena-v1</strong>，围绕「<strong>形态决定能力上限，控制决定能力下限</strong>」核心教学理念，引入动态缩台、接触冲量博弈与自博弈 Co-Design。本页展示的是由 4 组试点策略在真实 EvoGym 物理引擎下完成全交叉对抗与 3 档 Gauntlet 基线测试后导出的脱敏静态快照，全部 29 场双局回放均支持浏览器内 60fps 交互重放。
+    <div class="rules-intro" data-lang-only="zh">
+      本试点将原有单机竞速作业 <code>Walker-v0</code> 升级为双机同台对抗赛 <strong>SumoArena-v1</strong>，围绕「<strong>形态决定能力上限，控制决定能力下限</strong>」核心教学理念，引入动态缩台、接触冲量博弈与自博弈 Co-Design。<strong>注：本静态站仅展示已采集的回放与榜单快照，并非在线报名或提交入口</strong>；本页汇总 4 组试点策略在真实 EvoGym 物理引擎下脱敏导出的 29 场双局回放（含 6 场当前榜 PvP、12 场当前 Gauntlet 及 11 场已覆盖历史版本归档回放，后者在战报流中已标注且不计入当前榜），均支持浏览器内 60fps 交互重放。
+    </div>
+    <div class="rules-intro" data-lang-only="en">
+      This pilot upgrades the previous single-agent racing assignment <code>Walker-v0</code> into a head-to-head arena, <strong>SumoArena-v1</strong>, anchored on the core teaching principle: "<strong>morphology sets the upper bound of capability; control sets the lower bound</strong>." It introduces a dynamic shrinking dais, contact-impulse tactics, and self-play Co-Design. <strong>Note: this static site presents pre-collected replay and leaderboard snapshots only—it is not an online registration or submission portal.</strong> Shown here are 29 sanitized paired home-and-away series from 4 pilot bots in the real EvoGym physics engine (6 current-board PvP series, 12 current Gauntlet series, and 11 archived pre-override series clearly tagged and excluded from current standings), all playable in-browser at 60fps.
     </div>
 
     <div class="rules-grid">
       <article class="rules-card">
         <div class="rules-card-head">
-          <h3>1. SumoArena-v1 缩台规则与镜像对称</h3>
-          <span class="rules-tag">28 → 6 缩台</span>
+          <h3>
+            <span data-lang-only="zh">1. SumoArena-v1 缩台规则与镜像对称</span>
+            <span data-lang-only="en">1. SumoArena-v1 Shrinking Dais &amp; Mirror Symmetry</span>
+          </h3>
+          <span class="rules-tag">
+            <span data-lang-only="zh">28 → 6 缩台</span>
+            <span data-lang-only="en">28 → 6 Dais</span>
+          </span>
         </div>
-        <ul class="rules-list">
-          <li><b>动态对称缩台</b>：初始高台宽 <code>28</code> 格（<code>[10, 38]</code>，高台顶 <code>y=6.0</code>，地面顶 <code>y=2.0</code>），单局上限 <code>400</code> 步；在第 <code>60 → 340</code> 步期间（<code>15%–85%</code>）两侧外围台段线性对称下沉各 11 格，终局决战台锁定中心 <code>6</code> 格 <code>[21, 27]</code>，倒逼智能体主动抢占中心而非消极蹲边。</li>
-          <li><b>四级逐帧裁判</b>：① 动作形状/NaN 违规当场 <code>forfeit</code> 判负；② 底层 C++ 求解器发散 <code>unstable</code> 自动在全新隔离子进程重赛 1 次，绝不冤判高速进攻方；③ 任意质点 <code>min(y) ≤ 2.5</code> 判触地出局（<code>touchdown</code> / <code>double_touch</code>）；④ <code>t=400</code> 超时按末 20 步距中心 <code>x=24</code> 均值差 <code>&gt; 1.0</code> 判 <code>center_dominance</code>。</li>
+        <ul class="rules-list" data-lang-only="zh">
+          <li><b>动态对称缩台</b>：初始高台宽 <code>28</code> 格（<code>[10, 38]</code>，高台顶 <code>y=6.0</code>，地面顶 <code>y=2.0</code>），单局上限 <code>400</code> 步；在第 <code>60 → 340</code> 步期间（<code>15%–85%</code>）两侧外围台段线性对称下沉各 11 格，终局决战台锁定中心 <code>6</code> 格 <code>[21, 27]</code>，鼓励智能体主动抢占中心交锋，减少消极蹲边。</li>
+          <li><b>四级逐帧裁判</b>：① 动作形状/NaN 违规当场 <code>forfeit</code> 判负；② 底层 C++ 求解器发散 <code>unstable</code> 自动在全新隔离子进程重赛 1 次，以降低高速进攻方因偶发数值发散被误判的风险；③ 任意质点 <code>min(y) ≤ 2.5</code> 判触地出局（<code>touchdown</code>）；若双方同帧触地，比较最低点高度差 <code>|min(y_L) − min(y_R)|</code>，差值 <code>&gt; 0.05</code> 格则更低方判负（<code>touchdown</code>），否则判同帧双触平局（<code>double_touch</code>）；④ <code>t=400</code> 超时按末 20 步距中心 <code>x=24</code> 均值差 <code>&gt; 1.0</code> 判 <code>center_dominance</code>。</li>
           <li><b>严格左右镜像同构（<code>ego14u-v1</code>）</b>：出生间距 <code>2</code> 格，右席自动水平镜像 <code>np.fliplr(body)</code> 并将观测/动作槽位严格双射反查；观测 <code>obs_dim = 14 + 2U ≤ 78</code> 始终以正前方为 <code>+x</code>，同学仅需训练单套策略即可通吃左右席。</li>
+        </ul>
+        <ul class="rules-list" data-lang-only="en">
+          <li><b>Dynamic Shrinking Dais</b>: The elevated arena starts at <code>28</code> cells wide (<code>[10, 38]</code>, dais top <code>y=6.0</code>, catch ground top <code>y=2.0</code>) with a <code>400</code>-step leg limit. Across steps <code>60 → 340</code> (<code>15%–85%</code>), 11 outer segments drop linearly and symmetrically on each side, locking the endgame showdown to the central <code>6</code> cells <code>[21, 27]</code> and encouraging active center engagement over passive edge-camping.</li>
+          <li><b>4-Level Frame Referee</b>: (1) Action shape or NaN violations trigger an immediate <code>forfeit</code>; (2) C++ solver divergence (<code>unstable</code>) automatically retries once in a fresh isolated subprocess, reducing the risk of misjudging high-velocity attackers from transient numerical instability; (3) Any point mass reaching <code>min(y) ≤ 2.5</code> triggers a <code>touchdown</code> loss—if both touch down on the same frame and their lowest-point height gap <code>|min(y_L) − min(y_R)| &gt; 0.05</code> cells, the lower side loses (<code>touchdown</code>), otherwise the leg is a <code>double_touch</code> draw; (4) At <code>t=400</code>, a final-20-step mean distance-to-center (<code>x=24</code>) margin <code>&gt; 1.0</code> decides <code>center_dominance</code>.</li>
+          <li><b>Strict Mirror Isomorphism (<code>ego14u-v1</code>)</b>: Spawn gap is <code>2</code> cells; the right-seat robot is horizontally mirrored via <code>np.fliplr(body)</code> with exact bijective observation/action remapping. Observations (<code>obs_dim = 14 + 2U ≤ 78</code>) always treat forward as <code>+x</code>, so students train a single policy for both seats.</li>
         </ul>
       </article>
 
       <article class="rules-card">
         <div class="rules-card-head">
-          <h3>2. 软体形态 Co-Design 硬门禁</h3>
+          <h3>
+            <span data-lang-only="zh">2. 软体形态 Co-Design 硬门禁</span>
+            <span data-lang-only="en">2. Soft-Robot Morphology Co-Design Guardrails</span>
+          </h3>
           <span class="rules-tag amber">validate_sumo_body</span>
         </div>
-        <ul class="rules-list">
+        <ul class="rules-list" data-lang-only="zh">
           <li><b>网格与材质空间</b>：最大 <code>5×5</code> 二维整型体素矩阵，允许 <code>0</code> 空位、<code>1</code> 刚性骨架、<code>2</code> 柔性缓冲、<code>3</code> 水平驱动、<code>4</code> 垂直驱动；<b>严禁固定锚点 <code>FIXED=5</code></b>，动作幅值硬裁剪至 <code>[0.6, 1.6]</code>。</li>
           <li><b>拓扑与质量预算</b>：全部非空体素必须 <b>4-连通</b>；总非空体素 <code>4 ≤ N_vox ≤ 15</code>，鼓励精巧轻量化铲举/推土/弹跳拓扑而非填满 25 格堆质量。</li>
           <li><b>驱动占比与紧包围盒</b>：驱动器总数 <code>4 ≤ N_act ≤ 12</code> 且占比 <code>N_act / N_vox ≥ 1/3</code>（封堵无动力纯刚体铁砣）；四条外边界均至少含 1 个非空体素（严禁外圈留全 0 偷出生间距）。</li>
           <li><b>独立 3 档 Gauntlet 基线轨</b>：每次激活自动挑战 <code>EasyStatic</code> / <code>MedPusher</code> / <code>HardJumper</code>，给出 <code>0–3.0</code> 绝对标尺与排错回放，绝不混入学生零和 Elo。</li>
         </ul>
-      </article>
-
-      <article class="rules-card">
-        <div class="rules-card-head">
-          <h3>3. elo-batch-v1 并发覆盖与防洗分机制</h3>
-          <span class="rules-tag blue">零和 · 置换不变</span>
-        </div>
-        <div class="formula-box">
-          R<sub>u</sub> = 1500 + Σ<sub>v ∈ N<sub>H</sub>(u)</sub> 8 · (q<sub>uv</sub> − 2)
-          <small>双局 q<sub>uv</sub> ∈ &#123;0..4&#125; · R<sub>0</sub>=1500, K=32 · 恒守恒 Σ R<sub>u</sub> ≡ 1500·|H|</small>
-        </div>
-        <ul class="rules-list">
-          <li><b>主客换边双局制</b>：每对活跃版本在固定赛季种子 <code>20261223</code> 下必打 Leg 1（A左/B右）与 Leg 2（B左/A右），彻底消除物理接触微小的左右数值不对称。</li>
-          <li><b>单版本覆盖状态机</b>：每位同学在榜上最多 1 个 Live 版本；新上传先在锁外沙箱校验与 32 步物理冒烟，<b>失败则旧版毫发无损</b>；重复包按规范 SHA-256 去重；激活新版后旧局自动取消或标为 <code>stale</code> 隔离。</li>
-          <li><b>根除洗分与顺序偏差</b>：所有在榜边同步相对基线 1500 结算，排名与提交/完赛顺序 100% 无关；旧版一旦被覆盖立即退出评分图，杜绝刷小号、反复重传洗分及历史幽灵分残留。</li>
+        <ul class="rules-list" data-lang-only="en">
+          <li><b>Grid &amp; Material Space</b>: Up to <code>5×5</code> 2D integer voxel grid supporting <code>0</code> empty, <code>1</code> rigid, <code>2</code> soft, <code>3</code> horizontal actuator, and <code>4</code> vertical actuator; <b>fixed anchors (<code>FIXED=5</code>) are strictly forbidden</b>, and actuation commands are hard-clipped to <code>[0.6, 1.6]</code>.</li>
+          <li><b>Topology &amp; Mass Budget</b>: All non-empty voxels must be <b>4-connected</b> with <code>4 ≤ N_vox ≤ 15</code>, rewarding compact wedge, bulldozer, or jumper Co-Design over filling all 25 cells for raw mass.</li>
+          <li><b>Actuator Ratio &amp; Tight Bounding Box</b>: Actuators must satisfy <code>4 ≤ N_act ≤ 12</code> and <code>N_act / N_vox ≥ 1/3</code> (blocking unactuated dead-weight bricks); all four outer edges must contain at least one non-empty voxel to prevent empty-border spawn padding.</li>
+          <li><b>Independent 3-Tier Gauntlet Track</b>: Every activation is benchmarked against <code>EasyStatic</code>, <code>MedPusher</code>, and <code>HardJumper</code> for an absolute <code>0–3.0</code> diagnostic score and replays, strictly separated from student zero-sum batch Elo.</li>
         </ul>
       </article>
 
       <article class="rules-card">
         <div class="rules-card-head">
-          <h3>4. 零 RCE 纯数值包与正式部署架构</h3>
-          <span class="rules-tag green">Zero-RCE · 纯 NumPy</span>
+          <h3>
+            <span data-lang-only="zh">3. elo-batch-v1 原子覆盖与批次 Elo</span>
+            <span data-lang-only="en">3. elo-batch-v1 Atomic Override &amp; Batch Elo</span>
+          </h3>
+          <span class="rules-tag blue">
+            <span data-lang-only="zh">零和 · 置换不变</span>
+            <span data-lang-only="en">Zero-Sum · Order-Invariant</span>
+          </span>
         </div>
-        <ul class="rules-list">
+        <div class="formula-box">
+          R<sub>u</sub> = 1500 + Σ<sub>v ∈ N<sub>H</sub>(u)</sub> 8 · (q<sub>uv</sub> − 2)
+          <small data-lang-only="zh">双局 q<sub>uv</sub> ∈ &#123;0..4&#125; · R<sub>0</sub>=1500, K=32 · 恒守恒 Σ R<sub>u</sub> ≡ 1500·|H|</small>
+          <small data-lang-only="en">Paired series q<sub>uv</sub> ∈ &#123;0..4&#125; · R<sub>0</sub>=1500, K=32 · Conservation Σ R<sub>u</sub> ≡ 1500·|H|</small>
+        </div>
+        <ul class="rules-list" data-lang-only="zh">
+          <li><b>主客换边双局制</b>：每对活跃版本在固定赛季种子 <code>20261223</code> 下必打 Leg 1（A左/B右）与 Leg 2（B左/A右），用于减弱物理接触与左右席位带来的微小数值偏差（不保证完全消除）。</li>
+          <li><b>单版本覆盖状态机</b>：每位同学在榜上最多 1 个 Live 版本；新上传先在锁外沙箱校验与 32 步物理冒烟，<b>失败则旧版毫发无损</b>；重复包按规范 SHA-256 去重；激活新版后旧局自动取消或标为 <code>stale</code> 隔离。</li>
+          <li><b>当前版本图批次结算与适用边界</b>：所有在榜边在<b>当前活跃版本图</b>上从统一起点 <code>R₀=1500</code> 同步结算，排名与提交/完赛顺序无关；在完整单循环图中，同起点 batch Elo 等价于各对局双局胜点（<code>q<sub>uv</sub></code>）的线性刻度。同一账号覆盖新版后旧版立即退出评分图，避免同账号重传刷分及历史幽灵分残留，但<b>不承诺防止多账号或线下串通</b>。</li>
+        </ul>
+        <ul class="rules-list" data-lang-only="en">
+          <li><b>Paired Home-and-Away Series</b>: Every pair of active bots plays both Leg 1 (A Left / B Right) and Leg 2 (B Left / A Right) under fixed season seed <code>20261223</code> to mitigate subtle left-right seating and contact bias (without guaranteeing complete elimination).</li>
+          <li><b>Atomic Override State Machine</b>: Each student holds at most one Live version on the board. New uploads run lock-free sandbox validation and a 32-step physics smoke test first—<b>if validation fails, the existing Live version stays completely intact</b>. Identical bundles are deduplicated by canonical SHA-256, and activating a new version automatically cancels or marks superseded matches <code>stale</code>.</li>
+          <li><b>Current-Version Graph Batch Elo &amp; Scope</b>: All active edges over the <b>current-version graph</b> are solved simultaneously from the common origin <code>R₀=1500</code>, making standings invariant to submission or completion order; on a complete round-robin graph with identical starting ratings, this batch Elo is equivalent to a linear scale of paired-series points (<code>q<sub>uv</sub></code>). Activating an atomic override removes the superseded version from the rating graph immediately to avoid same-account re-upload farming and ghost ratings, while <b>making no promise of collusion prevention</b>.</li>
+        </ul>
+      </article>
+
+      <article class="rules-card">
+        <div class="rules-card-head">
+          <h3>
+            <span data-lang-only="zh">4. 纯数值提交包与隔离评测架构</span>
+            <span data-lang-only="en">4. Pure-Numeric Bundles &amp; Isolated Evaluator</span>
+          </h3>
+          <span class="rules-tag green">
+            <span data-lang-only="zh">纯数值包 · 纯 NumPy</span>
+            <span data-lang-only="en">Numeric Bundle · Pure NumPy</span>
+          </span>
+        </div>
+        <ul class="rules-list" data-lang-only="zh">
           <li><b>纯数值提交包（<code>≤ 256 KiB</code>）</b>：学生本地可用 PyTorch 任意训练，提交 <code>submission.zip</code> 仅允许 3 个白名单文件：<code>manifest.json</code> + <code>body.npy</code>（<code>allow_pickle=False</code>）+ <code>actor.f32</code>（裸小端 float32 权重，1–3 隐藏层 16–128 单元，总参数 <code>≤ 65,536</code>）。</li>
-          <li><b>零代码执行与子进程沙箱</b>：评测端<b>不执行任何学生 <code>.py</code> 或 Pickle</b>，纯 NumPy 前向推理（导出即校验 Torch↔NumPy 误差 <code>≤ 1e-5</code>）运行在 <code>RLIMIT_AS=1.5GiB / RLIMIT_CPU=20s</code> 隔离子进程内。</li>
-          <li><b>正式开课部署方式</b>：单机 <code>FastAPI + SQLite WAL + 多 Worker 物理调度器</code>（纯 CPU 即可支撑全班 40–60 人并发提交），包含学生登录鉴权、<code>/me</code> 拖拽覆盖与 Gauntlet 诊断、<code>/ta/panel</code> 形态公开/实时观战开关及封榜全补赛定格快照。</li>
+          <li><b>无脚本推理与子进程沙箱</b>：评测端<b>不执行学生 <code>.py</code> 脚本，也不进行 Pickle 反序列化</b>（大幅缩小代码执行攻击面），仅以纯 NumPy 前向推理（导出即校验 Torch↔NumPy 误差 <code>≤ 1e-5</code>）运行在 <code>RLIMIT_AS=1.5GiB / RLIMIT_CPU=20s</code> 隔离子进程内。</li>
+          <li><b>课程服务原型架构</b>：后端原型采用单机 <code>FastAPI + SQLite WAL + 多 Worker 物理调度器</code>（纯 CPU 物理仿真；本页为静态导出快照而非在线提交入口，全班规模并发容量仍需开课前另行压测），配套登录鉴权、<code>/me</code> 覆盖上传与 Gauntlet 诊断、<code>/ta/panel</code> 形态公开/观战开关及封榜快照。</li>
+        </ul>
+        <ul class="rules-list" data-lang-only="en">
+          <li><b>Pure Numeric Bundle (<code>≤ 256 KiB</code>)</b>: Students may train locally with PyTorch or any framework, while <code>submission.zip</code> permits only 3 whitelisted files: <code>manifest.json</code>, <code>body.npy</code> (<code>allow_pickle=False</code>), and <code>actor.f32</code> (raw little-endian float32 weights, 1–3 hidden layers of 16–128 units, <code>≤ 65,536</code> parameters).</li>
+          <li><b>Script-Free Inference &amp; Subprocess Sandbox</b>: The evaluator <b>avoids executing student <code>.py</code> scripts or Pickle deserialization</b> to minimize code-execution surface, running pure-NumPy forward inference (export-checked to Torch↔NumPy max error <code>≤ 1e-5</code>) inside an isolated subprocess bounded by <code>RLIMIT_AS=1.5GiB</code> and <code>RLIMIT_CPU=20s</code>.</li>
+          <li><b>Course Service Prototype Architecture</b>: The backend prototype uses a single-node <code>FastAPI + SQLite WAL + multi-worker physics scheduler</code> (CPU physics simulation; this site is an exported static snapshot rather than a live submission portal, and full-class concurrency capacity remains to be load-tested before term launch), with login auth, <code>/me</code> atomic override &amp; Gauntlet diagnostics, <code>/ta/panel</code> visibility switches, and season-freeze snapshots.</li>
         </ul>
       </article>
     </div>
 
     <div class="compare-card">
-      <h3>赛制演进对照：2026 春 Walker-v0 vs 新赛制 Sumo PvP</h3>
-      <table class="cmp-tbl">
+      <h3>
+        <span data-lang-only="zh">赛制演进对照：2026 春 Walker-v0 vs 新赛制 Sumo PvP</span>
+        <span data-lang-only="en">Format Evolution: Spring 2026 Walker-v0 vs. New Sumo PvP</span>
+      </h3>
+      <table class="cmp-tbl" data-lang-only="zh">
         <thead>
           <tr>
             <th>维度</th>
@@ -172,7 +282,7 @@
           <tr>
             <td>提交安全</td>
             <td>助教离线批改运行学生脚本与 PyTorch 权重</td>
-            <td class="hl">在线零 RCE 纯数值包（≤256 KiB）+ 纯 NumPy 隔离子进程</td>
+            <td class="hl">纯数值提交包（≤256 KiB，不执行学生脚本/Pickle）+ 纯 NumPy 隔离子进程</td>
           </tr>
           <tr>
             <td>回放展示</td>
@@ -181,23 +291,57 @@
           </tr>
         </tbody>
       </table>
+      <table class="cmp-tbl" data-lang-only="en">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Spring 2026 · Walker-v0 (Archive)</th>
+            <th>New Format · SumoArena-v1 (Pilot)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Task Format</td>
+            <td>Single-agent 50m flat-ground sprint (500-step net displacement)</td>
+            <td class="hl">Head-to-head dynamic shrinking dais sumo (28→6 cells, 400-step bout)</td>
+          </tr>
+          <tr>
+            <td>Ranking System</td>
+            <td>Absolute distance from a single deterministic rollout</td>
+            <td class="hl">Round-robin paired home-and-away series + zero-sum order-invariant batch Elo (elo-batch-v1)</td>
+          </tr>
+          <tr>
+            <td>Submission Safety</td>
+            <td>Offline TA batch grading executing student scripts &amp; PyTorch checkpoints</td>
+            <td class="hl">Pure-numeric bundle (≤256 KiB, no student script/Pickle execution) + pure-NumPy isolated subprocess</td>
+          </tr>
+          <tr>
+            <td>Replay &amp; Viz</td>
+            <td>Offline pre-rendered MP4 videos (single-agent view)</td>
+            <td class="hl">Lightweight trajectory JSON + interactive 60fps in-browser Canvas dual-leg replay</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
   <div class="legend">
-    <span><i class="v3"></i>水平驱动器 (3)</span>
-    <span><i class="v4"></i>垂直驱动器 (4)</span>
-    <span><i class="v2"></i>软体 (2)</span>
-    <span><i class="v1"></i>刚性 (1)</span>
-    <span><i class="v0"></i>空 (0)</span>
+    <span><i class="v3"></i><span data-lang-only="zh">水平驱动器 (3)</span><span data-lang-only="en">H-Actuator (3)</span></span>
+    <span><i class="v4"></i><span data-lang-only="zh">垂直驱动器 (4)</span><span data-lang-only="en">V-Actuator (4)</span></span>
+    <span><i class="v2"></i><span data-lang-only="zh">软体 (2)</span><span data-lang-only="en">Soft (2)</span></span>
+    <span><i class="v1"></i><span data-lang-only="zh">刚性 (1)</span><span data-lang-only="en">Rigid (1)</span></span>
+    <span><i class="v0"></i><span data-lang-only="zh">空 (0)</span><span data-lang-only="en">Empty (0)</span></span>
   </div>
 
-  <footer>清华大学《具身智能》 · EvoGym Soft-Robot Co-Design · SumoArena-v1 · elo-batch-v1 · Static GitHub Pages Preview</footer>
+  <footer>
+    <span data-lang-only="zh">清华大学《具身智能》 · EvoGym Soft-Robot Co-Design · SumoArena-v1 · elo-batch-v1 · Static GitHub Pages Preview</span>
+    <span data-lang-only="en">Tsinghua "Embodied Intelligence" · EvoGym Soft-Robot Co-Design · SumoArena-v1 · elo-batch-v1 · Static GitHub Pages Preview</span>
+  </footer>
 </div>
 
 <div class="modal" id="modal">
   <div class="card">
-    <button class="x" id="mx" type="button" aria-label="Close">×</button>
+    <button class="x" id="mx" type="button" aria-label="关闭" data-aria-zh="关闭" data-aria-en="Close">×</button>
     <h3 id="mname"></h3>
     <div class="csub" id="msub"></div>
     <div id="mvox" style="display:flex;justify-content:center;padding:14px;background:#08101c;border:1px solid var(--line);border-radius:12px"></div>
@@ -208,7 +352,7 @@
 
 <div class="modal" id="replay-modal">
   <div class="card card-wide">
-    <button class="x" id="replay-x" type="button" aria-label="Close">×</button>
+    <button class="x" id="replay-x" type="button" aria-label="关闭" data-aria-zh="关闭" data-aria-en="Close">×</button>
     <h3 id="replay-title">对局回放</h3>
     <div class="csub" id="replay-sub">SumoArena-v1 · 60fps Canvas Replay</div>
     <div id="replay-host"></div>

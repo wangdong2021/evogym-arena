@@ -1,8 +1,12 @@
+/* Bilingual visibility control (zero-flicker, pure CSS + html[lang]) */
+html[lang="en"] [data-lang-only="zh"]{display:none !important;}
+html:not([lang="en"]) [data-lang-only="en"]{display:none !important;}
+
 /* Unified Dual-Tab Top Navigation Bar (shared across index.html & spring2026.html) */
 .site-topnav{
   position:sticky;
   top:0;
-  z-index:45;
+  z-index:70;
   width:100%;
   background:rgba(6,10,17,.92);
   backdrop-filter:blur(12px);
@@ -15,13 +19,13 @@
   box-sizing:border-box;
 }
 .site-topnav-inner{
-  max-width:1120px;
+  max-width:1140px;
   margin:0 auto;
-  padding:11px 24px;
+  padding:11px 20px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:16px;
+  gap:12px;
   flex-wrap:nowrap;
 }
 .site-brand{
@@ -47,6 +51,13 @@
   box-shadow:0 0 10px #2ee6d6;
   flex-shrink:0;
 }
+.site-nav-right{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:nowrap;
+  flex-shrink:0;
+}
 .site-tabs{
   display:inline-flex;
   align-items:center;
@@ -57,7 +68,7 @@
 .site-tab{
   display:inline-flex;
   align-items:center;
-  padding:7px 14px;
+  padding:7px 12px;
   border-radius:9px;
   border:1px solid transparent;
   color:#879bb5;
@@ -79,11 +90,50 @@
   border-color:rgba(46,230,214,.42);
   box-shadow:0 0 16px -6px rgba(46,230,214,.55);
 }
-@media(max-width:960px){
+.lang-switch{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 8px;
+  border-radius:9px;
+  border:1px solid #29405e;
+  background:#0e1826;
+  color:#879bb5;
+  font-family:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+  font-size:11.5px;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.lang-switch:hover{
+  border-color:rgba(46,230,214,.55);
+  background:rgba(46,230,214,.08);
+  box-shadow:0 0 14px -6px rgba(46,230,214,.55);
+}
+.lang-switch .lang-opt{
+  padding:2px 6px;
+  border-radius:5px;
+  color:#879bb5;
+  transition:color .15s,background .15s;
+}
+.lang-switch .lang-opt.active{
+  color:#041019;
+  background:#2ee6d6;
+}
+.lang-switch .lang-sep{
+  color:#596d87;
+  font-weight:400;
+}
+@media(max-width:1040px){
   .site-topnav-inner{
     flex-wrap:wrap;
     gap:10px;
     padding:10px 16px;
+  }
+  .site-nav-right{
+    flex-wrap:wrap;
   }
   .site-tabs{
     flex-wrap:wrap;

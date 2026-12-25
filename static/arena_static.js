@@ -1,9 +1,16 @@
 "use strict";
 (function () {
+  let _latestBoard = null;
   let _latestFeed = null;
   let _feedFilter = "all";
   let _activePlayer = null;
+  let _openPlayerAlias = null;
+  let _openReplayMeta = null;
   const _rowDataByAlias = new Map();
+
+  function pick(zh, en) {
+    return window.SiteI18n ? window.SiteI18n.pick(zh, en) : zh;
+  }
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -32,11 +39,44 @@
       _activePlayer.destroy();
       _activePlayer = null;
     }
+    _openReplayMeta = null;
     const modal = document.getElementById("replay-modal");
     if (modal) modal.classList.remove("show");
   }
 
-  async function openStaticReplay(seriesId, titleHint) {
+  function refreshReplayHeaderI18n() {
+    const modal = document.getElementById("replay-modal");
+    if (!modal || !modal.classList.contains("show") || !_openReplayMeta) return;
+    const title = document.getElementById("replay-title");
+    const sub = document.getElementById("replay-sub");
+    if (title) {
+      if (_openReplayMeta.loaded) {
+        title.textContent = (_openReplayMeta.aAlias || "A") + "  vs  " + (_openReplayMeta.bAlias || "B");
+      } else {
+        title.textContent = _openReplayMeta.titleHint || (pick("对局回放 · ", "Match Replay · ") + _openReplayMeta.seriesId);
+      }
+    }
+    if (sub) {
+      if (_openReplayMeta.loaded) {
+        const archSuffix = _openReplayMeta.isCurrent === false
+          ? pick(" · 历史已覆盖版本（未计入当前榜）", " · Archived pre-override version (excluded from current board)")
+          : "";
+        sub.textContent =
+          "series " + _openReplayMeta.seriesId + " · " +
+          (_openReplayMeta.rulesId || "sumo-arena-v1") +
+          pick(" · 60fps 物理画布回放", " · 60fps Canvas Replay") +
+          archSuffix;
+      } else if (_openReplayMeta.status === "loading") {
+        sub.textContent = pick("加载 60fps 物理轨迹中...", "Loading 60fps physics trajectory...");
+      } else if (_openReplayMeta.status === "http_error") {
+        sub.textContent = pick("加载失败 (", "Load failed (") + _openReplayMeta.httpStatus + ")";
+      } else if (_openReplayMeta.status === "error") {
+        sub.textContent = pick("加载异常", "Load error");
+      }
+    }
+  }
+
+  async function openStaticReplay(seriesId, titleHint, isCurrent) {
     const modal = document.getElementById("replay-modal");
     const host = document.getElementById("replay-host");
     const title = document.getElementById("replay-title");
@@ -47,30 +87,56 @@
       _activePlayer.destroy();
       _activePlayer = null;
     }
-    title.textContent = titleHint || ("对局回放 · " + seriesId);
-    sub.textContent = "加载 60fps 物理轨迹中...";
-    host.replaceChildren(el("div", "empty-box", "Loading ReplayV1..."));
+    _openReplayMeta = {
+      seriesId: seriesId,
+      titleHint: titleHint || "",
+      isCurrent: isCurrent !== false,
+      loaded: false,
+      status: "loading",
+    };
+    refreshReplayHeaderI18n();
+    host.replaceChildren(el("div", "empty-box", pick("正在加载 ReplayV1...", "Loading ReplayV1...")));
     modal.classList.add("show");
 
     try {
       const url = "./data/replays/" + encodeURIComponent(seriesId) + ".json";
       const r = await fetch(url);
       if (!r.ok) {
-        sub.textContent = "加载失败 (" + r.status + ")";
-        host.replaceChildren(el("div", "empty-box", "未找到该对局的静态回放文件。"));
+        _openReplayMeta.status = "http_error";
+        _openReplayMeta.httpStatus = r.status;
+        refreshReplayHeaderI18n();
+        host.replaceChildren(
+          el("div", "empty-box", pick("未找到该对局的静态回放文件。", "Static replay file not found for this series."))
+        );
         return;
       }
       const data = await r.json();
-      title.textContent = (data.a_alias || "A") + "  vs  " + (data.b_alias || "B");
-      sub.textContent = "series " + seriesId + " · " + (data.rules_id || "sumo-arena-v1") + " · 60fps Canvas Replay";
+      _openReplayMeta.loaded = true;
+      _openReplayMeta.status = "ready";
+      _openReplayMeta.aAlias = data.a_alias || "A";
+      _openReplayMeta.bAlias = data.b_alias || "B";
+      _openReplayMeta.rulesId = data.rules_id || "sumo-arena-v1";
+      refreshReplayHeaderI18n();
       if (window.EvoReplay && typeof window.EvoReplay.mountReplayPlayer === "function") {
         _activePlayer = window.EvoReplay.mountReplayPlayer(host, data);
       } else {
-        host.replaceChildren(el("div", "empty-box", "Canvas 回放模块未加载。"));
+        host.replaceChildren(
+          el("div", "empty-box", pick("Canvas 回放模块未加载。", "Canvas replay module failed to load."))
+        );
       }
     } catch (err) {
-      sub.textContent = "加载异常";
-      host.replaceChildren(el("div", "empty-box", "加载回放失败，请确认通过 HTTP 静态服务访问本站。"));
+      _openReplayMeta.status = "error";
+      refreshReplayHeaderI18n();
+      host.replaceChildren(
+        el(
+          "div",
+          "empty-box",
+          pick(
+            "加载回放失败，请确认通过 HTTP 静态服务访问本站。",
+            "Failed to load replay. Please serve this static site over HTTP."
+          )
+        )
+      );
     }
   }
 
@@ -123,8 +189,20 @@
     const vis = document.getElementById("vis-pills");
     if (vis) {
       vis.replaceChildren();
-      vis.appendChild(el("span", "meta-pill", data.reveal_bodies ? "形态：公开" : "形态：隐藏"));
-      vis.appendChild(el("span", "meta-pill", data.live_spectate ? "回放：全量开放" : "回放：受限"));
+      vis.appendChild(
+        el(
+          "span",
+          "meta-pill",
+          data.reveal_bodies ? pick("形态：公开", "Morphology: Public") : pick("形态：隐藏", "Morphology: Hidden")
+        )
+      );
+      vis.appendChild(
+        el(
+          "span",
+          "meta-pill",
+          data.live_spectate ? pick("回放：全量开放", "Replays: Open") : pick("回放：受限", "Replays: Restricted")
+        )
+      );
       vis.appendChild(el("span", "meta-pill", "rules: " + (data.rules_id || "sumo-arena-v1")));
     }
   }
@@ -134,11 +212,11 @@
     if (!host) return;
     const s = data.stats || {};
     host.replaceChildren();
-    host.appendChild(statCard(String(s.players || 0), "Pilot Bots"));
-    host.appendChild(statCard(String(s.ranked || 0), "Official"));
-    host.appendChild(statCard(s.ranked > 0 ? fmt(s.top_elo || 1500, 0) : "—", "Top Elo"));
+    host.appendChild(statCard(String(s.players || 0), pick("试点智能体", "Pilot Bots")));
+    host.appendChild(statCard(String(s.ranked || 0), pick("正式登榜", "Official")));
+    host.appendChild(statCard(s.ranked > 0 ? fmt(s.top_elo || 1500, 0) : "—", pick("最高 Elo", "Top Elo")));
     const replayCount = s.total_replays != null ? s.total_replays : (s.total_series || 0);
-    host.appendChild(statCard(String(replayCount), "Paired Replays"));
+    host.appendChild(statCard(String(replayCount), pick("已采集回放", "Collected Replays")));
   }
 
   function renderPodium(official) {
@@ -149,7 +227,11 @@
     if (!top.length) return;
     const visual = [1, 0, 2];
     const cls = { 0: "first", 1: "second", 2: "third" };
-    const label = { 0: "冠军", 1: "亚军", 2: "季军" };
+    const label = {
+      0: pick("冠军", "Champion"),
+      1: pick("亚军", "Runner-Up"),
+      2: pick("季军", "3rd Place"),
+    };
     visual.forEach(function (idx) {
       const d = top[idx];
       if (!d) return;
@@ -178,7 +260,7 @@
     if (!host) return;
     host.replaceChildren();
     if (!official.length) {
-      host.appendChild(el("div", "empty-box", "暂无正式登榜智能体。"));
+      host.appendChild(el("div", "empty-box", pick("暂无正式登榜智能体。", "No officially ranked agents yet.")));
       return;
     }
     const maxDev = eloBarRange(official);
@@ -227,7 +309,16 @@
     if (!host) return;
     host.replaceChildren();
     if (!cal.length) {
-      host.appendChild(el("div", "empty-box", "全部试点智能体均已完成 3/3 全交叉定级，定级区为空。"));
+      host.appendChild(
+        el(
+          "div",
+          "empty-box",
+          pick(
+            "全部试点智能体均已完成 3/3 全交叉定级，定级区为空。",
+            "All pilot agents have completed 3/3 round-robin calibration; none calibrating."
+          )
+        )
+      );
       return;
     }
     cal.forEach(function (d) {
@@ -245,7 +336,15 @@
         nmLine.appendChild(el("span", "pill-gauntlet", "G " + fmt(d.gauntlet_score, 2) + "/3"));
       }
       who.appendChild(nmLine);
-      who.appendChild(el("div", "sid", "定级中 · 已完赛 " + d.peers + " / " + d.target + " 位对手"));
+      who.appendChild(
+        el(
+          "div",
+          "sid",
+          pick("定级中 · 已完赛 ", "Calibrating · ") +
+            d.peers + " / " + d.target +
+            pick(" 位对手", " peers played")
+        )
+      );
       row.appendChild(who);
 
       const lane = el("div", "lane");
@@ -259,7 +358,7 @@
       row.appendChild(lane);
 
       const end = el("div", "endcol");
-      end.appendChild(el("span", "badge cal", "Calibrating"));
+      end.appendChild(el("span", "badge cal", pick("定级中", "Calibrating")));
       row.appendChild(end);
 
       row.addEventListener("click", function () {
@@ -275,12 +374,14 @@
     if (!host) return;
     host.replaceChildren();
     const nAll = allSeries.length;
-    const nPvp = allSeries.filter(function (x) { return x.kind_pair !== "gauntlet"; }).length;
-    const nGau = allSeries.filter(function (x) { return x.kind_pair === "gauntlet"; }).length;
+    const nCurPvp = allSeries.filter(function (x) { return x.is_current !== false && x.kind_pair !== "gauntlet"; }).length;
+    const nCurGau = allSeries.filter(function (x) { return x.is_current !== false && x.kind_pair === "gauntlet"; }).length;
+    const nArch = allSeries.filter(function (x) { return x.is_current === false; }).length;
     const defs = [
-      { key: "all", label: "全部 (" + nAll + ")" },
-      { key: "student", label: "PVP 对抗 (" + nPvp + ")" },
-      { key: "gauntlet", label: "GAUNTLET 基线 (" + nGau + ")" },
+      { key: "all", label: pick("全部 (", "All (") + nAll + ")" },
+      { key: "current_pvp", label: pick("当前榜 PvP (", "Current-Board PvP (") + nCurPvp + ")" },
+      { key: "current_gauntlet", label: pick("当前 Gauntlet (", "Current Gauntlet (") + nCurGau + ")" },
+      { key: "archived", label: pick("历史已覆盖 (", "Archived / Excluded (") + nArch + ")" },
     ];
     defs.forEach(function (def) {
       const b = el("button", "filter-btn" + (_feedFilter === def.key ? " active" : ""), def.label);
@@ -293,37 +394,63 @@
     });
   }
 
+  function formatAliasWithVer(alias, isArchived, ver) {
+    const span = el("span");
+    span.appendChild(document.createTextNode(alias));
+    if (isArchived) {
+      const vTxt = ver != null ? ("v" + ver + " ") : "";
+      span.appendChild(el("span", "ver-tag", vTxt + pick("历史", "old")));
+    }
+    return span;
+  }
+
   function renderFeed(feedData) {
     const host = document.getElementById("feed-list");
     if (!host) return;
     const allList = (feedData && feedData.recent_series) || [];
     renderFeedFilters(allList);
 
-    const feedTabBtn = document.querySelector('.tab-btn[data-tab="tab-feed"]');
-    if (feedTabBtn && allList.length > 0) {
-      feedTabBtn.textContent = "实时战报流 (" + allList.length + ")";
+    if (allList.length > 0) {
+      document.querySelectorAll(".feed-count").forEach(function (node) {
+        node.textContent = String(allList.length);
+      });
     }
 
     const list = allList.filter(function (item) {
       if (_feedFilter === "all") return true;
-      if (_feedFilter === "gauntlet") return item.kind_pair === "gauntlet";
-      return item.kind_pair !== "gauntlet";
+      if (_feedFilter === "archived") return item.is_current === false;
+      if (_feedFilter === "current_gauntlet") return item.is_current !== false && item.kind_pair === "gauntlet";
+      if (_feedFilter === "current_pvp") return item.is_current !== false && item.kind_pair !== "gauntlet";
+      return true;
     });
 
     host.replaceChildren();
     if (!list.length) {
-      host.appendChild(el("div", "empty-box", "当前筛选条件下暂无对局记录。"));
+      host.appendChild(
+        el("div", "empty-box", pick("当前筛选条件下暂无对局记录。", "No series found for the current filter."))
+      );
       return;
     }
     list.forEach(function (item) {
-      const row = el("div", "feed-row");
+      const isArch = item.is_current === false;
+      const row = el("div", "feed-row" + (isArch ? " archived" : ""));
       const isG = item.kind_pair === "gauntlet";
-      row.appendChild(el("span", "badge " + (isG ? "gauntlet" : "pvp"), isG ? "GAUNTLET" : "PVP"));
+
+      const badges = el("div", "feed-badges");
+      badges.appendChild(el("span", "badge " + (isG ? "gauntlet" : "pvp"), isG ? "GAUNTLET" : "PVP"));
+      if (isArch) {
+        badges.appendChild(el("span", "badge arch", pick("历史归档", "ARCHIVED")));
+      }
+      row.appendChild(badges);
 
       const pair = el("div", "feed-pair");
-      pair.appendChild(el("span", "ca", item.a_alias));
+      const aNode = formatAliasWithVer(item.a_alias, Boolean(item.a_archived), item.a_version);
+      aNode.className = "ca";
+      const bNode = formatAliasWithVer(item.b_alias, Boolean(item.b_archived), item.b_version);
+      bNode.className = "cb";
+      pair.appendChild(aNode);
       pair.appendChild(el("span", "vs", "vs"));
-      pair.appendChild(el("span", "cb", item.b_alias));
+      pair.appendChild(bNode);
       row.appendChild(pair);
 
       const pA = Number(item.points4_a);
@@ -339,25 +466,30 @@
       legs.appendChild(
         el("div", null, "L2: " + (l2.winner || "-") + " · " + (l2.reason || "-") + " (" + (l2.steps || 0) + "s)")
       );
+      if (isArch) {
+        legs.appendChild(
+          el("div", "arch-note", pick("未计入当前榜（已覆盖历史版本）", "Excluded from current board (superseded)"))
+        );
+      }
       row.appendChild(legs);
 
       const act = el("div", "feed-act");
       if (item.has_replay) {
-        const btn = el("button", "btn btn-ghost btn-sm", "▶ 回放");
+        const btn = el("button", "btn btn-ghost btn-sm", pick("▶ 回放", "▶ Replay"));
         btn.type = "button";
         btn.addEventListener("click", function (ev) {
           ev.stopPropagation();
-          openStaticReplay(item.id, item.a_alias + " vs " + item.b_alias);
+          openStaticReplay(item.id, item.a_alias + " vs " + item.b_alias, !isArch);
         });
         act.appendChild(btn);
       } else {
-        act.appendChild(el("span", "badge", "无回放"));
+        act.appendChild(el("span", "badge", pick("无回放", "No Replay")));
       }
       row.appendChild(act);
 
       if (item.has_replay) {
         row.addEventListener("click", function () {
-          openStaticReplay(item.id, item.a_alias + " vs " + item.b_alias);
+          openStaticReplay(item.id, item.a_alias + " vs " + item.b_alias, !isArch);
         });
       }
       host.appendChild(row);
@@ -372,13 +504,19 @@
     const aliases = (mat && mat.aliases) || [];
     const cells = (mat && mat.cells) || [];
     if (aliases.length < 2) {
-      host.appendChild(el("div", "empty-box", "至少需要 2 名活跃选手才可显示 H2H 胜负矩阵。"));
+      host.appendChild(
+        el(
+          "div",
+          "empty-box",
+          pick("至少需要 2 名活跃选手才可显示 H2H 胜负矩阵。", "At least 2 active players are required for the H2H matrix.")
+        )
+      );
       return;
     }
     const tbl = el("table", "h2h");
     const thead = document.createElement("thead");
     const htr = document.createElement("tr");
-    htr.appendChild(el("th", null, "行 \ 列"));
+    htr.appendChild(el("th", null, pick("行 \\ 列", "Row \\ Col")));
     aliases.forEach(function (al) {
       htr.appendChild(el("th", null, al));
     });
@@ -403,7 +541,9 @@
         const td = el("td", "cell-play p4-" + p4, p4 + "-" + (4 - p4));
         td.dataset.seriesId = cell.series_id;
         td.dataset.pair = rowAlias + " vs " + colAlias;
-        td.title = rowAlias + " vs " + colAlias + " (" + p4 + ":" + (4 - p4) + ") · 点击观看 60fps 回放";
+        td.title =
+          rowAlias + " vs " + colAlias + " (" + p4 + ":" + (4 - p4) + ")" +
+          pick(" · 点击观看 60fps 回放", " · Click to watch 60fps replay");
         td.addEventListener("click", function () {
           openStaticReplay(cell.series_id, rowAlias + " vs " + colAlias);
         });
@@ -415,13 +555,11 @@
     host.appendChild(tbl);
   }
 
-  function openPlayerModal(d) {
-    const modal = document.getElementById("modal");
-    if (!modal) return;
+  function populatePlayerModal(d) {
     document.getElementById("mname").textContent =
       (d.rank != null ? ("#" + d.rank + "  ") : "") + d.alias;
     document.getElementById("msub").textContent =
-      d.rank != null ? "Official · elo-batch-v1" : "Calibrating · 定级中";
+      d.rank != null ? "Official · elo-batch-v1" : pick("Calibrating · 定级中", "Calibrating");
 
     const mvox = document.getElementById("mvox");
     if (mvox) mvox.replaceChildren(renderVoxel(d.body, 22));
@@ -434,7 +572,7 @@
       s.appendChild(el("b", null, val));
       cs.appendChild(s);
     }
-    add("Elo", d.elo != null ? fmt(d.elo, 1) : "定级中");
+    add("Elo", d.elo != null ? fmt(d.elo, 1) : pick("定级中", "Calibrating"));
     add("Peers", d.peers + "/" + d.target);
     if (d.wins != null) add("W-D-L", d.wins + "-" + d.draws + "-" + d.losses);
     if (d.gauntlet_score != null) add("Gauntlet", fmt(d.gauntlet_score, 2) + "/3.0");
@@ -445,22 +583,36 @@
       const series = (_latestFeed && _latestFeed.recent_series) || [];
       const mine = series.filter(function (s) {
         return s.a_alias === d.alias || s.b_alias === d.alias;
-      }).slice(0, 8);
+      }).sort(function (x, y) {
+        const xc = x.is_current === false ? 1 : 0;
+        const yc = y.is_current === false ? 1 : 0;
+        return xc - yc;
+      }).slice(0, 10);
       if (mine.length) {
-        pm.appendChild(el("h4", null, "最近真实物理对战（点击观看 60fps 回放）"));
+        pm.appendChild(
+          el(
+            "h4",
+            null,
+            pick("相关物理对战回放（当前版本优先；历史归档不计入当前榜）", "Physics Match Replays (Current First; Archived Excluded from Current Board)")
+          )
+        );
         mine.forEach(function (s) {
-          const item = el("div", "pm-item");
+          const isArch = s.is_current === false;
+          const item = el("div", "pm-item" + (isArch ? " archived" : ""));
           const pA = Number(s.points4_a);
           const tag = s.kind_pair === "gauntlet" ? "[Gauntlet] " : "[PvP] ";
+          const archTag = isArch ? pick("[历史归档·不计当前榜] ", "[Archived·Excluded] ") : "";
+          const aDisp = s.a_alias + (s.a_archived && s.a_version != null ? ("(v" + s.a_version + ")") : "");
+          const bDisp = s.b_alias + (s.b_archived && s.b_version != null ? ("(v" + s.b_version + ")") : "");
           item.appendChild(
-            el("span", null, tag + s.a_alias + " vs " + s.b_alias + "  (" + pA + ":" + (4 - pA) + ")")
+            el("span", null, archTag + tag + aDisp + " vs " + bDisp + "  (" + pA + ":" + (4 - pA) + ")")
           );
           if (s.has_replay) {
-            const btn = el("button", "btn btn-ghost btn-sm", "▶ 回放");
+            const btn = el("button", "btn btn-ghost btn-sm", pick("▶ 回放", "▶ Replay"));
             btn.type = "button";
             btn.addEventListener("click", function () {
               closePlayerModal();
-              openStaticReplay(s.id, s.a_alias + " vs " + s.b_alias);
+              openStaticReplay(s.id, s.a_alias + " vs " + s.b_alias, !isArch);
             });
             item.appendChild(btn);
           }
@@ -468,12 +620,50 @@
         });
       }
     }
+  }
+
+  function openPlayerModal(d) {
+    const modal = document.getElementById("modal");
+    if (!modal) return;
+    _openPlayerAlias = d.alias;
+    populatePlayerModal(d);
     modal.classList.add("show");
   }
 
   function closePlayerModal() {
+    _openPlayerAlias = null;
     const m = document.getElementById("modal");
     if (m) m.classList.remove("show");
+  }
+
+  function renderAllDynamic() {
+    if (_latestBoard) {
+      renderHeaderMeta(_latestBoard);
+      renderStats(_latestBoard);
+      renderPodium(_latestBoard.official || []);
+      renderBoard(_latestBoard.official || []);
+      renderCalibrating(_latestBoard.calibrating || []);
+    }
+    if (_latestFeed) {
+      renderFeed(_latestFeed);
+      renderMatrix(_latestFeed);
+    }
+    // Preserve open Player modal in place
+    if (_openPlayerAlias) {
+      const m = document.getElementById("modal");
+      const latest = _rowDataByAlias.get(_openPlayerAlias);
+      if (m && m.classList.contains("show") && latest) {
+        populatePlayerModal(latest);
+      }
+    }
+    // Preserve open Replay modal and live Canvas playback state in place
+    const rmodal = document.getElementById("replay-modal");
+    if (rmodal && rmodal.classList.contains("show")) {
+      refreshReplayHeaderI18n();
+      if (_activePlayer && typeof _activePlayer.refreshI18n === "function") {
+        _activePlayer.refreshI18n();
+      }
+    }
   }
 
   async function loadStaticData() {
@@ -484,27 +674,30 @@
       ]);
       if (!boardResp.ok || !feedResp.ok) {
         const host = document.getElementById("board");
-        if (host) host.replaceChildren(el("div", "empty-box", "静态数据加载失败，请检查 data/*.json。"));
+        if (host) {
+          host.replaceChildren(
+            el("div", "empty-box", pick("静态数据加载失败，请检查 data/*.json。", "Failed to load static data. Check data/*.json."))
+          );
+        }
         return;
       }
       const boardData = await boardResp.json();
       const feedData = await feedResp.json();
+      _latestBoard = boardData;
       _latestFeed = feedData;
 
       _rowDataByAlias.clear();
       (boardData.official || []).forEach(function (r) { _rowDataByAlias.set(r.alias, r); });
       (boardData.calibrating || []).forEach(function (r) { _rowDataByAlias.set(r.alias, r); });
 
-      renderHeaderMeta(boardData);
-      renderStats(boardData);
-      renderPodium(boardData.official || []);
-      renderBoard(boardData.official || []);
-      renderCalibrating(boardData.calibrating || []);
-      renderFeed(feedData);
-      renderMatrix(feedData);
+      renderAllDynamic();
     } catch (err) {
       const host = document.getElementById("board");
-      if (host) host.replaceChildren(el("div", "empty-box", "加载静态快照失败。"));
+      if (host) {
+        host.replaceChildren(
+          el("div", "empty-box", pick("加载静态快照失败。", "Failed to load static snapshot."))
+        );
+      }
     }
   }
 
@@ -555,6 +748,10 @@
         });
       });
     });
+
+    if (window.SiteI18n) {
+      window.SiteI18n.onChange(renderAllDynamic);
+    }
 
     loadStaticData();
   });

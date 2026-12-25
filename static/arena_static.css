@@ -1,4 +1,10 @@
 /* Static GitHub Pages Preview Enhancements */
+.modal{
+  padding:68px 20px 20px;
+}
+.modal .card{
+  max-height:calc(100vh - 88px);
+}
 .preview-banner{
   display:inline-flex;
   align-items:center;
@@ -49,6 +55,49 @@
   color:#041019;
   background:var(--cyan);
   border-color:var(--cyan);
+}
+.feed-badges{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+}
+.badge.arch{
+  color:#c8b6ff;
+  border-color:rgba(167,139,250,.45);
+  background:rgba(139,92,246,.14);
+  font-size:9.5px;
+}
+.feed-row.archived{
+  opacity:.82;
+  border-style:dashed;
+  border-color:rgba(139,92,246,.36);
+}
+.feed-row.archived:hover{
+  opacity:1;
+  border-color:rgba(167,139,250,.75);
+}
+.ver-tag{
+  display:inline-block;
+  margin-left:5px;
+  font-size:10px;
+  font-weight:600;
+  color:#c8b6ff;
+  background:rgba(139,92,246,.16);
+  border:1px solid rgba(139,92,246,.38);
+  border-radius:4px;
+  padding:0 4px;
+  vertical-align:middle;
+}
+.arch-note{
+  color:#c8b6ff;
+  font-size:10.5px;
+  margin-top:2px;
+}
+.pm-item.archived{
+  border-style:dashed;
+  border-color:rgba(139,92,246,.38);
+  opacity:.86;
 }
 
 .matrix-legend{

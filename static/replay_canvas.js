@@ -1,5 +1,9 @@
 "use strict";
 (function () {
+  function pick(zh, en) {
+    return window.SiteI18n ? window.SiteI18n.pick(zh, en) : zh;
+  }
+
   function mk(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -16,7 +20,7 @@
     const cellPx = o.cellPx || 7;
     if (!Array.isArray(body) || body.length === 0 || !Array.isArray(body[0])) {
       const ph = mk("span", "vox-hidden", "?");
-      ph.title = "形态暂未公开";
+      ph.title = pick("形态暂未公开", "Morphology hidden");
       return ph;
     }
     const rows = body.length;
@@ -44,15 +48,24 @@
   }
 
   function reasonLabel(reason) {
-    const map = {
+    const mapZh = {
       touchdown: "触地出局 (touchdown)",
       center_dominance: "中心占优 (center_dominance)",
-      double_touch: "同帧双触平局 (double_touch)",
+      double_touch: "同帧双触平局 (|Δy|≤0.05, double_touch)",
       time_limit: "超时平局 (time_limit)",
       forfeit: "违规判负 (forfeit)",
       unstable: "物理发散 (unstable)",
     };
-    return map[reason] || String(reason || "finished");
+    const mapEn = {
+      touchdown: "Knockout (touchdown)",
+      center_dominance: "Center Dominance (center_dominance)",
+      double_touch: "Simultaneous Touchdown Draw (|Δy|≤0.05, double_touch)",
+      time_limit: "Time Limit Draw (time_limit)",
+      forfeit: "Rule Violation (forfeit)",
+      unstable: "Physics Instability (unstable)",
+    };
+    const m = window.SiteI18n && window.SiteI18n.isEn() ? mapEn : mapZh;
+    return m[reason] || String(reason || "finished");
   }
 
   function convexHull(pts) {
@@ -157,12 +170,24 @@
     fighters.appendChild(tagB);
     topBar.appendChild(fighters);
 
+    function formatLegBtnText(lg, idx) {
+      const sideText =
+        lg.left_role === "a"
+          ? pick("A左 / B右", "A Left / B Right")
+          : pick("B左 / A右", "B Left / A Right");
+      const winText =
+        lg.winner === "a"
+          ? pick("A胜", "A Win")
+          : lg.winner === "b"
+          ? pick("B胜", "B Win")
+          : pick("平", "Draw");
+      return "Leg " + (idx + 1) + " · " + sideText + " · " + winText;
+    }
+
     const legBar = mk("div", "replay-legs");
     const legBtns = [];
     legs.forEach(function (lg, idx) {
-      const sideText = lg.left_role === "a" ? "A左 / B右" : "B左 / A右";
-      const winText = lg.winner === "a" ? "A胜" : lg.winner === "b" ? "B胜" : "平";
-      const btn = mk("button", "leg-btn", "Leg " + (idx + 1) + " · " + sideText + " · " + winText);
+      const btn = mk("button", "leg-btn", formatLegBtnText(lg, idx));
       btn.type = "button";
       btn.addEventListener("click", function () {
         selectLeg(idx, true);
@@ -181,9 +206,9 @@
 
     // Controls bar
     const controls = mk("div", "replay-controls");
-    const playBtn = mk("button", "btn btn-sm", "❚❚ 暂停");
+    const playBtn = mk("button", "btn btn-sm", pick("❚❚ 暂停", "❚❚ Pause"));
     playBtn.type = "button";
-    const resetBtn = mk("button", "btn btn-ghost btn-sm", "↺ 重播");
+    const resetBtn = mk("button", "btn btn-ghost btn-sm", pick("↺ 重播", "↺ Replay"));
     resetBtn.type = "button";
     const scrubber = document.createElement("input");
     scrubber.type = "range";
@@ -233,7 +258,7 @@
     const BASE_STEPS_PER_SEC = 45; // crisp 60fps interpolated playback
 
     function updatePlayBtn() {
-      playBtn.textContent = playing ? "❚❚ 暂停" : "▶ 播放";
+      playBtn.textContent = playing ? pick("❚❚ 暂停", "❚❚ Pause") : pick("▶ 播放", "▶ Play");
     }
 
     function selectLeg(idx, autoPlay) {
@@ -515,7 +540,7 @@
             ? "WINNER: " + aAlias
             : curLeg.winner === "b"
             ? "WINNER: " + bAlias
-            : "DRAW · 平局";
+            : pick("DRAW · 平局", "DRAW");
         ctx.textAlign = "center";
         ctx.fillStyle = winColor;
         ctx.font = "700 15px ui-monospace, Menlo, Consolas, monospace";
@@ -560,7 +585,7 @@
     if (legs.length > 0) {
       selectLeg(0, true);
     } else {
-      stage.appendChild(mk("div", "empty-box", "回放帧数据为空"));
+      stage.appendChild(mk("div", "empty-box", pick("回放帧数据为空", "No replay frames available")));
     }
     rafId = requestAnimationFrame(tick);
 
@@ -582,80 +607,26 @@
         playing = false;
         updatePlayBtn();
       },
+      refreshI18n: function () {
+        legs.forEach(function (lg, idx) {
+          if (legBtns[idx]) legBtns[idx].textContent = formatLegBtnText(lg, idx);
+        });
+        updatePlayBtn();
+        resetBtn.textContent = pick("↺ 重播", "↺ Replay");
+        draw(simT);
+      },
     };
   }
 
-  // Reusable modal host for replay playback across /board and /me
-  let _activePlayer = null;
-
+  // Static GitHub Pages build delegates modal loading to arena_static.js
   function closeReplayModal() {
-    if (_activePlayer) {
-      _activePlayer.destroy();
-      _activePlayer = null;
-    }
     const m = document.getElementById("replay-modal");
     if (m) m.classList.remove("show");
   }
 
-  async function openReplayModal(seriesId, titleHint) {
-    const modal = document.getElementById("replay-modal");
-    const host = document.getElementById("replay-host");
-    const title = document.getElementById("replay-title");
-    const sub = document.getElementById("replay-sub");
-    if (!modal || !host) return;
-
-    if (_activePlayer) {
-      _activePlayer.destroy();
-      _activePlayer = null;
-    }
-    title.textContent = titleHint || "对局回放 · " + seriesId;
-    sub.textContent = "加载 60fps 物理轨迹中...";
-    host.replaceChildren(mk("div", "empty-box", "Loading ReplayV1..."));
-    modal.classList.add("show");
-
-    try {
-      const r = await fetch("/api/replay/" + encodeURIComponent(seriesId) + ".json", {
-        cache: "no-store",
-      });
-      if (r.status === 401) {
-        window.location.href = "/login";
-        return;
-      }
-      if (r.status === 403) {
-        sub.textContent = "访问受限 (403)";
-        host.replaceChildren(
-          mk("div", "empty-box", "当前阶段暂未开放该对局回放（需开启实时观战/形态公开，或等待封榜）。")
-        );
-        return;
-      }
-      if (!r.ok) {
-        sub.textContent = "加载失败 (" + r.status + ")";
-        host.replaceChildren(mk("div", "empty-box", "未找到该对局的回放文件。"));
-        return;
-      }
-      const data = await r.json();
-      title.textContent = (data.a_alias || "A") + "  vs  " + (data.b_alias || "B");
-      sub.textContent = "series " + seriesId + " · " + (data.rules_id || "sumo-arena-v1");
-      _activePlayer = mountReplayPlayer(host, data);
-    } catch (err) {
-      sub.textContent = "网络异常";
-      host.replaceChildren(mk("div", "empty-box", "加载回放失败，请稍后重试。"));
-    }
+  function openReplayModal() {
+    // Overridden by arena_static.js on DOMContentLoaded
   }
-
-  document.addEventListener("DOMContentLoaded", function () {
-    const rm = document.getElementById("replay-modal");
-    const rx = document.getElementById("replay-x");
-    if (rm) {
-      rm.addEventListener("click", function (e) {
-        if (e.target && e.target.id === "replay-modal") closeReplayModal();
-      });
-    }
-    if (rx) rx.addEventListener("click", closeReplayModal);
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeReplayModal();
-    });
-  });
 
   window.EvoReplay = {
     renderVoxelThumb: renderVoxelThumb,

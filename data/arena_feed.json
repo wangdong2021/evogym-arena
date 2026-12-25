@@ -23,7 +23,12 @@
         "d_right": 4.7262
       },
       "finished_at": "2026-12-22T22:32:18.526184+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": 2,
+      "b_version": 2
     },
     {
       "id": "ser_f468d9a8c98b4c2c9982d7855f84bee5",
@@ -48,7 +53,12 @@
         "d_right": 6.9939
       },
       "finished_at": "2026-12-22T22:32:08.951453+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 2
     },
     {
       "id": "ser_fb2ed980fede4da5acc48fd946be7b48",
@@ -73,7 +83,12 @@
         "d_right": 7.7327
       },
       "finished_at": "2026-12-22T22:32:06.285938+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 2
     },
     {
       "id": "ser_d3f3eb05638f45d7a5822f16194e02ba",
@@ -98,7 +113,12 @@
         "d_right": 6.7853
       },
       "finished_at": "2026-12-22T22:31:58.318614+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": 1,
+      "b_version": 2
     },
     {
       "id": "ser_54e03c0396894bd08a29a98d6705638e",
@@ -123,7 +143,12 @@
         "d_right": 6.9617
       },
       "finished_at": "2026-12-22T22:31:57.776378+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 2
     },
     {
       "id": "ser_b908ab84ec9746c59e27f8793b185d5b",
@@ -148,7 +173,12 @@
         "d_right": 5.579
       },
       "finished_at": "2026-12-22T22:31:49.866652+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 2
     },
     {
       "id": "ser_0e6bfa63cc554308897ee156270b67a1",
@@ -173,7 +203,12 @@
         "d_right": 6.6436
       },
       "finished_at": "2026-12-22T22:31:48.459587+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 2
     },
     {
       "id": "ser_24d400e1ff31454c9b4cd35194d32037",
@@ -198,7 +233,12 @@
         "d_right": 6.8845
       },
       "finished_at": "2026-12-22T22:31:40.865145+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": 1,
+      "b_version": 2
     },
     {
       "id": "ser_7a0690253a2c4664a766db56face2e77",
@@ -223,7 +263,12 @@
         "d_right": 6.2188
       },
       "finished_at": "2026-12-22T22:31:39.243272+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": 1,
+      "b_version": 2
     },
     {
       "id": "ser_1b68a679f1fc4af8882f39e43a17bab3",
@@ -248,7 +293,12 @@
         "d_right": 6.7939
       },
       "finished_at": "2026-12-22T22:31:32.234477+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 2
     },
     {
       "id": "ser_67dfd825b38348b18eae6a9aaf54ec4e",
@@ -273,7 +323,12 @@
         "d_right": 7.2091
       },
       "finished_at": "2026-12-22T22:31:30.021303+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": 1,
+      "b_version": 2
     },
     {
       "id": "ser_e475e3f8063a40aaaf2bf8a850a2140c",
@@ -298,7 +353,12 @@
         "d_right": 1.8877
       },
       "finished_at": "2026-12-22T22:31:14.313411+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 1
     },
     {
       "id": "ser_ce672c6532d146e888c7ccefde2f8e7d",
@@ -323,7 +383,12 @@
         "d_right": 4.4699
       },
       "finished_at": "2026-12-22T22:31:07.427523+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 1
     },
     {
       "id": "ser_d38091164d594c0ab88cf5eec3ef8bb0",
@@ -348,7 +413,12 @@
         "d_right": 1.1037
       },
       "finished_at": "2026-12-22T22:31:02.988375+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": false,
+      "a_archived": false,
+      "b_archived": true,
+      "a_version": null,
+      "b_version": 1
     },
     {
       "id": "ser_1fac33c7142e476d8873929d232ae625",
@@ -373,7 +443,12 @@
         "d_right": 2.4373
       },
       "finished_at": "2026-12-22T22:30:57.751981+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 1
     },
     {
       "id": "ser_4a9542d655834b2cbff15a24504d9a20",
@@ -398,7 +473,12 @@
         "d_right": 1.8759
       },
       "finished_at": "2026-12-22T22:30:53.017956+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": false,
+      "a_archived": false,
+      "b_archived": true,
+      "a_version": 1,
+      "b_version": 1
     },
     {
       "id": "ser_8f220e6706174be79ba8f344c668899c",
@@ -423,7 +503,12 @@
         "d_right": 4.319
       },
       "finished_at": "2026-12-22T22:30:48.947858+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": false,
+      "a_archived": false,
+      "b_archived": true,
+      "a_version": null,
+      "b_version": 1
     },
     {
       "id": "ser_dd878987bc4140e0ae876535b0a5e338",
@@ -448,7 +533,12 @@
         "d_right": 3.3768
       },
       "finished_at": "2026-12-22T22:30:43.481719+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": false,
+      "a_archived": false,
+      "b_archived": true,
+      "a_version": null,
+      "b_version": 1
     },
     {
       "id": "ser_3f91bb1e889443c49ad8b8eef74a5ea8",
@@ -473,7 +563,12 @@
         "d_right": 4.8703
       },
       "finished_at": "2026-12-22T22:30:38.971647+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": false,
+      "a_archived": false,
+      "b_archived": true,
+      "a_version": 1,
+      "b_version": 1
     },
     {
       "id": "ser_a30612dea6a64fc28676d647c8db06ec",
@@ -498,7 +593,12 @@
         "d_right": 4.4462
       },
       "finished_at": "2026-12-22T22:30:32.657381+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 1
     },
     {
       "id": "ser_68324a19367648afb25a70387996115f",
@@ -523,7 +623,12 @@
         "d_right": 1.1364
       },
       "finished_at": "2026-12-22T22:30:27.760431+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": false,
+      "a_archived": true,
+      "b_archived": true,
+      "a_version": 1,
+      "b_version": 1
     },
     {
       "id": "ser_0e64d747295e4d50ae0dc2d79d1d6ca7",
@@ -548,7 +653,12 @@
         "d_right": 3.924
       },
       "finished_at": "2026-12-22T22:30:22.450267+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 1
     },
     {
       "id": "ser_68c2403c7126403da1988c2e2f34064c",
@@ -573,7 +683,12 @@
         "d_right": 3.0872
       },
       "finished_at": "2026-12-22T22:30:17.073262+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": null,
+      "b_version": 1
     },
     {
       "id": "ser_059d1cbee0384f3584d1f99dc94dc005",
@@ -598,7 +713,12 @@
         "d_right": 2.0929
       },
       "finished_at": "2026-12-22T22:30:10.879835+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": false,
+      "a_archived": false,
+      "b_archived": true,
+      "a_version": 1,
+      "b_version": 1
     },
     {
       "id": "ser_1dd173d2fbbe44f5a678eb47f9ebae14",
@@ -623,7 +743,12 @@
         "d_right": 5.0082
       },
       "finished_at": "2026-12-22T22:30:07.289119+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": false,
+      "a_archived": false,
+      "b_archived": true,
+      "a_version": 1,
+      "b_version": 1
     },
     {
       "id": "ser_907cc9d3d3804c33b7caf78e9557aa53",
@@ -648,7 +773,12 @@
         "d_right": 1.6542
       },
       "finished_at": "2026-12-22T22:29:59.590836+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": false,
+      "a_archived": false,
+      "b_archived": true,
+      "a_version": null,
+      "b_version": 1
     },
     {
       "id": "ser_aacb7f9a430841549d75efece0ba7a30",
@@ -673,7 +803,12 @@
         "d_right": 3.8229
       },
       "finished_at": "2026-12-22T22:29:56.341455+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": true,
+      "a_archived": false,
+      "b_archived": false,
+      "a_version": 1,
+      "b_version": 1
     },
     {
       "id": "ser_84a35966148c4a1d9e34ee4a5a57a8cf",
@@ -698,7 +833,12 @@
         "d_right": 4.8749
       },
       "finished_at": "2026-12-22T22:29:48.544776+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": false,
+      "a_archived": false,
+      "b_archived": true,
+      "a_version": null,
+      "b_version": 1
     },
     {
       "id": "ser_04738b072a194849aa244f80d14aab3f",
@@ -723,7 +863,12 @@
         "d_right": 0.5832
       },
       "finished_at": "2026-12-22T22:29:45.633835+00:00",
-      "has_replay": true
+      "has_replay": true,
+      "is_current": false,
+      "a_archived": false,
+      "b_archived": true,
+      "a_version": null,
+      "b_version": 1
     }
   ],
   "h2h_matrix": {
